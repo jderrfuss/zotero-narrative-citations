@@ -38,6 +38,29 @@ citations when Zotero ships the feature.** They keep working while the plugin is
 installed. What stock Zotero will make of them is not yet settled, and this
 plugin may gain a converter once the format is final.
 
+As of November 2026 that PR is still an unmerged draft, and the feature is not
+in Zotero 11. The plugin gets no new features, and it will be kept working
+while that stays cheap — which is why it was checked against Zotero 11 and its
+version pin raised to match.
+
+### When Zotero ships it, this plugin is intended to be retired
+
+For a manuscript already under way, don't upgrade in the middle of it. The
+order that loses nothing:
+
+1. **Finish the manuscript** on the Zotero version where the plugin still
+   works. Zotero updates itself by default, so turn automatic updates off until
+   you are done (Settings → General → Updates).
+2. **Unlink the citations** when the text is final: in Word's Zotero tab, press
+   **Unlink Citations**, having kept a copy of the linked version first. That
+   converts every citation to ordinary text, so `Jones (2020)` stays as it
+   reads. The citations are no longer connected to Zotero afterwards, which is
+   why this is the last step rather than the first.
+3. **Then upgrade**, and use Zotero's own narrative citations for new work.
+
+If you upgrade before doing this, the narrative citations in the document
+revert as described under Limitations, and putting them back is manual.
+
 ## What it does
 
 - Adds a **Narrative citation** checkbox to the citation dialog, next to
@@ -55,10 +78,22 @@ plugin may gain a converter once the format is final.
 
 ## Limitations, up front
 
-**A document edited without this plugin loses its narrative citations.** They
-revert to ordinary parentheticals on the next Refresh, silently. This follows
-from Zotero rewriting field codes from a fixed allowlist and cannot be worked
-around from a plugin. If you have co-authors, you all need it installed.
+**A document edited without this plugin loses its narrative citations.** On the
+next Refresh they silently become ordinary parenthetical citations, so
+`Jones (2020) showed that…` turns into `(Jones, 2020) showed that…`. Your own
+words are left exactly as they were, which is the real damage: the sentence was
+built around a name that is now inside the brackets, and nothing marks the
+places where it happened.
+
+The setting is not merely ignored, it is erased. Zotero rewrites every field
+code from a fixed list of keys that has no room for it, so reinstalling the
+plugin does not bring the narrative citations back; each one has to be ticked
+again. This cannot be worked around from a plugin. A Refresh rewrites every
+citation at once; other commands rewrite only the citations they touch, so the
+loss can also arrive a few at a time.
+
+Two things follow. If you have co-authors, you all need the plugin installed.
+And when you stop using it, unlink the citations first — see below.
 
 **Let Zotero finish starting before you use it from Word.** Zotero accepts
 commands from Word a few seconds before it loads plugins — longer if other
@@ -136,11 +171,15 @@ npm run build
 That produces `scaffold/build/narrative-citations.xpi`, which you install the
 same way.
 
-Requires **Zotero 10.x**. The version pin is deliberately narrow: a move to
-Zotero 11 disables this plugin rather than running unverified patches against
-your manuscript. Updates within 10.x do not disable it. At startup the plugin
-only checks that the internals it patches still exist, not that they still
-behave the same.
+Requires **Zotero 10 or 11**. The version pin is deliberately narrow: Zotero 12
+will disable this plugin rather than run unverified patches against your
+manuscript, until it has been checked against it. Updates within 10 and 11 do
+not disable it. At startup the plugin only checks that the internals it patches
+still exist, not that they still behave the same.
+
+Zotero 11 was checked against 11.0-beta.6, with the automated checks and the
+by-hand pass in Word described in
+[MILESTONE-RESULTS.md](MILESTONE-RESULTS.md).
 
 ## Use
 
