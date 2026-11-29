@@ -231,11 +231,24 @@ rebuild. Zotero's own guidance is not to raise `strict_max_version` past the
 feature-frozen version you have tested, and they intend to block plugins that
 do.
 
-What the pin does **not** do: `11.0.*` admits every 11.0.x release, so a minor
+What the pin does **not** do: `11.0.*` admits every 11.0.x release, so a patch
 update runs these patches unverified. At startup the plugin only checks that the
 patched functions exist, not that they behave as they did when checked. A
 tighter pin would trade that risk for the plugin being disabled by routine
 updates; not done so far.
+
+**Why `11.0.*` and not `11.*`.** Zotero later said on zotero-dev that `11.*` is
+also allowed, and is the easier value, because they plan only patch releases
+(11.0.y) and would give plenty of warning before any 11.1. `11.0.*` covers
+every release they plan, so it was left alone rather than spending a release on
+widening it.
+
+That choice is worth revisiting if a Zotero minor release is ever announced,
+and quickly. The reasoning above — better disabled than running unverified
+patches — is only half right for this plugin: being disabled is destructive
+too, because the next Refresh in a document that uses narrative citations
+silently reverts them and erases the flags (README, Limitations). Neither
+failure is free, so an 11.1 means test and ship a bump, not shrug.
 
 ---
 
