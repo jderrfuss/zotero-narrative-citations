@@ -42,7 +42,9 @@ function fail(phase, e) {
 		String(e && e.stack || '').split('\n').slice(0, 4).join('\n        '));
 }
 
-const VERIFIED_ZOTERO = '10.0.2';
+// Versions this script's expectations have been checked against. Add one only
+// after a full run on it, phase 4 and Part 2 included.
+const VERIFIED_ZOTERO = ['10.0.2'];
 const addon = Zotero.NarrativeCitations;
 const STYLE = (name) => 'http://www.zotero.org/styles/' + name;
 
@@ -50,9 +52,9 @@ const STYLE = (name) => 'http://www.zotero.org/styles/' + name;
 hr('PHASE 0 — environment and plugin state');
 try {
 	log('Zotero ' + Zotero.version + ', citeproc ' + Zotero.CiteProc.CSL.PROCESSOR_VERSION);
-	check('E1', 'Zotero is the version this was verified against (' + VERIFIED_ZOTERO + ')',
-		Zotero.version === VERIFIED_ZOTERO ? true : null,
-		Zotero.version === VERIFIED_ZOTERO ? '' : 'Other version: read phase 1 carefully.');
+	check('E1', 'Zotero is a version this was verified against (' + VERIFIED_ZOTERO.join(', ') + ')',
+		VERIFIED_ZOTERO.includes(Zotero.version) ? true : null,
+		VERIFIED_ZOTERO.includes(Zotero.version) ? '' : 'Other version: read phase 1 carefully.');
 	check('E2', 'citeproc-js is 1.4.61',
 		Zotero.CiteProc.CSL.PROCESSOR_VERSION === '1.4.61' ? true : null,
 		'test-offline pins citeproc@2.4.63 (processor 1.4.61); update it to match.');
@@ -95,8 +97,15 @@ try {
 			['rebuildProcessorState goes through processCitationCluster', 'var res = this.processCitationCluster(citations[i],pre,post,CSL.ASSUME_ALL_ITEMS_REGISTERED);'],
 		],
 		'integration/citationDialog.js': [
-			['dialog sort reads io.citation.sortedItems back', 'let sortedIOItems = io.citation.sortedItems.map((entry) => entry[1]);'],
-			['updateCitationObject rebuilds citationItems only', 'io.citation.citationItems = this.items.map((item) => item.getCitationItem({ includeDialogReferenceID: !final }));'],
+			// Two spellings each: Zotero 11 reran a code formatter, which dropped
+			// the parentheses around single-argument arrow functions. An anchor
+			// matches if any of its strings is found.
+			['dialog sort reads io.citation.sortedItems back',
+				'let sortedIOItems = io.citation.sortedItems.map((entry) => entry[1]);',
+				'let sortedIOItems = io.citation.sortedItems.map(entry => entry[1]);'],
+			['updateCitationObject rebuilds citationItems only',
+				'io.citation.citationItems = this.items.map((item) => item.getCitationItem({ includeDialogReferenceID: !final }));',
+				'io.citation.citationItems = this.items.map(item => item.getCitationItem({ includeDialogReferenceID: !final }));'],
 			['CitationDataManager exposed on window', 'window.CitationDataManager = CitationDataManager;'],
 			['IOManager exposed on window', 'window.IOManager = IOManager;'],
 			['item-details-updated refreshes bubbles and preview', 'doc.addEventListener("item-details-updated", () => this.updateBubbleInput());'],
@@ -114,9 +123,10 @@ try {
 			check('S-' + file, 'read ' + file, null, e.message);
 			continue;
 		}
-		anchors.forEach(([name, text], i) => {
-			check(`S-${file}#${i + 1}`, name, source.includes(text) ? true : null,
-				source.includes(text) ? '' : 'Not found: ' + text);
+		anchors.forEach(([name, ...texts], i) => {
+			const found = texts.some((text) => source.includes(text));
+			check(`S-${file}#${i + 1}`, name, found ? true : null,
+				found ? '' : 'Not found: ' + texts.join('\n        or: '));
 		});
 	}
 	const zoteroJS = await Zotero.File.getContentsFromURLAsync('chrome://zotero/content/xpcom/zotero.js');
