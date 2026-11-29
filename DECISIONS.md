@@ -213,20 +213,28 @@ instead.
 
 ## 3. Version pinning
 
-`strict_min_version: "10.0"`, `strict_max_version: "10.*"` in
+`strict_min_version: "10.0"`, `strict_max_version: "11.0.*"` in
 `addon/manifest.json`.
 
-Zotero 10.0.2 is what is installed and what every source reference here was
-verified against; trunk is 11 (`SPIKE-RESULTS` §1). The brief §6 asks for pinning
-so that a Zotero update disables the plugin rather than corrupting a manuscript —
-with a monkey-patch on the serialiser that writes Word field codes, that is the
-right trade. The pin is expected to need bumping, with a re-read of
-`integration.js`, on each Zotero major.
+Every source reference in this file was verified against Zotero 10.0.2. The
+brief §6 asks for pinning so that a Zotero update disables the plugin rather
+than corrupting a manuscript — with a monkey-patch on the serialiser that writes
+Word field codes, that is the right trade. The pin needs bumping, with a re-read
+of `integration.js`, on each Zotero major.
 
-What the pin does **not** do: `10.*` admits every 10.x release, so a minor
+**Raised to 11 in November 2026**, after checking 11.0-beta.6: every internal
+the plugin patches is unchanged (`scripts/regression.js` phase 1, and the same
+anchors read from `zotero/zotero` main), citeproc is still 1.4.61, the Word
+integration still starts before plugins, and a by-hand pass in Word covered the
+checkbox, the numeric-style fallback, a second Zotero window and the engine
+rebuild. Zotero's own guidance is not to raise `strict_max_version` past the
+feature-frozen version you have tested, and they intend to block plugins that
+do.
+
+What the pin does **not** do: `11.0.*` admits every 11.0.x release, so a minor
 update runs these patches unverified. At startup the plugin only checks that the
-patched functions exist, not that they behave as they did in 10.0.2. A tighter
-pin (`10.0.*`) would trade that risk for the plugin being disabled by routine
+patched functions exist, not that they behave as they did when checked. A
+tighter pin would trade that risk for the plugin being disabled by routine
 updates; not done so far.
 
 ---

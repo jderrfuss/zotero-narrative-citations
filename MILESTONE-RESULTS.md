@@ -578,3 +578,44 @@ exercise. Evidence came from:
   (for example after an item is deleted).
 - The formatting loss above in an actual Word document.
 - Windows, LibreOffice and Google Docs.
+
+---
+
+## Zotero 11 compatibility
+
+**Date:** 2026-11-29
+**Verdict: PASS.** 79 PASS, 0 FAIL, 1 WARN (the WARN was the version list
+itself, before 11 was added to it). `scripts/regression.js` on Zotero
+11.0-beta.6+c672babc8, Word 16.115.2, macOS 26.6.2, plugin 0.2.1 plus the
+manifest raised to `11.0.*`, in a throwaway profile with its own library.
+
+**Why.** Zotero announced the 11 feature freeze and asked plugin authors to
+test and then raise `strict_max_version`. Left at `10.*`, the plugin would be
+disabled the moment a user upgraded, and their next Refresh would silently
+revert every narrative citation in the document.
+
+**Checked first, from `zotero/zotero` main (Gecko 153, the 11 line):** every
+internal the plugin patches is still present, citeproc is still 1.4.61, and
+`Zotero.Integration.init()` still runs before `Zotero.Plugins.init()`. The only
+differences were cosmetic: Zotero reran a code formatter, which dropped the
+parentheses around single-argument arrow functions, so two of the script's
+exact-match anchors warned about a change that had not happened. Anchors can
+now list several acceptable spellings.
+
+**Automated (phases 0-4).** All pass, including `<intext>` synthesis through
+Firefox 153's own XML parser, exact narrative output for the six supported
+bundled styles, the nine refusals with their reasons, and the IEEE fallback
+guard with its `sortedItems` write-back.
+
+**By hand in Word.** Insert and tick Narrative; Refresh; reopen with the box
+still ticked; a two-item citation disabling the box; switch to IEEE (`[1]`, not
+`[NO_PRINTED_FORM]`), the flagged citation's tooltip, and Accept closing rather
+than hanging; switch back to APA. Then Zotero 11's own changes: a second Zotero
+window with the dialog open, and disabling and re-enabling the plugin followed
+by editing a citation **without** refreshing first, which is the failure PR #9
+fixed. Phase 4 then read the document: two narrative citations, no
+`[NO_PRINTED_FORM]`, no stray modes.
+
+**Not covered.** A released 11.0 (only beta 6), Windows, LibreOffice and Google
+Docs, and the 10.0.6 that is now current on the maintainer's machine — the
+plugin was verified against 10.0.2.

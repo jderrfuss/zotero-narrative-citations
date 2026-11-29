@@ -44,7 +44,7 @@ function fail(phase, e) {
 
 // Versions this script's expectations have been checked against. Add one only
 // after a full run on it, phase 4 and Part 2 included.
-const VERIFIED_ZOTERO = ['10.0.2'];
+const VERIFIED_ZOTERO = ['10.0.2', '11.0-beta.6+c672babc8'];
 const addon = Zotero.NarrativeCitations;
 const STYLE = (name) => 'http://www.zotero.org/styles/' + name;
 

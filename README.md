@@ -136,11 +136,15 @@ npm run build
 That produces `scaffold/build/narrative-citations.xpi`, which you install the
 same way.
 
-Requires **Zotero 10.x**. The version pin is deliberately narrow: a move to
-Zotero 11 disables this plugin rather than running unverified patches against
-your manuscript. Updates within 10.x do not disable it. At startup the plugin
-only checks that the internals it patches still exist, not that they still
-behave the same.
+Requires **Zotero 10 or 11**. The version pin is deliberately narrow: Zotero 12
+will disable this plugin rather than run unverified patches against your
+manuscript, until it has been checked against it. Updates within 10 and 11 do
+not disable it. At startup the plugin only checks that the internals it patches
+still exist, not that they still behave the same.
+
+Zotero 11 was checked against 11.0-beta.6, with the automated checks and the
+by-hand pass in Word described in
+[MILESTONE-RESULTS.md](MILESTONE-RESULTS.md).
 
 ## Use
 
